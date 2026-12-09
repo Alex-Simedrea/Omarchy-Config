@@ -1,7 +1,7 @@
 {
-  "snapshot_date": "2026-11-09T19:11:46+02:00",
-  "kernel": "7.2.11-14-1-ARCH",
-  "hyprland": "Hyprland 0.56.2 built from branch v0.56.2 at commit efb50993780079460b0cbed1363e2166a2de1d9f clean ([gha] Nix: update inputs).\nDate: Wed Aug 5 14:13:21 2026\nTag: v0.56.2, commits: 7661\n\nLibraries:\nHyprgraphics: built against 0.5.1, system has 0.5.1\nHyprutils: built against 0.14.2, system has 0.14.2\nHyprcursor: built against 0.1.13, system has 0.1.13\nHyprlang: built against 0.6.8, system has 0.6.8\nAquamarine: built against 0.15.1, system has 0.15.1\n\nVersion ABI string: efb50993780079460b0cbed1363e2166a2de1d9f_aq_0.15_hu_0.14_hg_0.5_hc_0.1_hlg_0.6\nno flags were set\n\n",
+  "snapshot_date": "2026-12-09T15:04:38+02:00",
+  "kernel": "7.3.0-11-1-ARCH",
+  "hyprland": "Hyprland 0.57.2 built from branch v0.57.2 at commit 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947 clean (VERSION: bump to 0.57.2).\nDate: Mon Nov 9 11:05:46 2026\nTag: v0.57.2, commits: 8015\n\nLibraries:\nHyprgraphics: built against 0.7.0, system has 0.7.0\nHyprutils: built against 0.14.4, system has 0.14.4\nHyprcursor: built against 0.1.14, system has 0.1.14\nHyprlang: built against 0.6.8, system has 0.6.8\nAquamarine: built against 0.16.0, system has 0.16.0\n\nVersion ABI string: 11cbc6c577b84ffb1edf4df3fc5b6128c3ae6947_aq_0.16_hu_0.14_hg_0.7_hc_0.1_hlg_0.6\nno flags were set\n\n",
   "theme": "tokyo-night",
   "trackpad_plus_commit": "34646090e7c516d8a3a801621767b2052f4d3858"
 }

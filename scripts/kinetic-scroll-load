@@ -5,3 +5,4 @@ if hyprctl plugin list -j | python -c 'import json,sys; sys.exit(0 if any(p["nam
  exit 0
 fi
 hyprctl plugin load "$(readlink -f "$HOME/.local/share/hypr-kinetic-scroll/current.so")"
+hyprctl reload >/dev/null

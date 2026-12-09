@@ -570,7 +570,8 @@ int main() {
         check(near(m.velocityV(), 2.0, 1e-9), "delta_multiplier scales the launch velocity");
         runFrames(m, h);
         const double total = 2.0 / lambdaFor(0.967);
-        check(h.travelV() > 0.2 * (total - 16.0) && h.travelV() < 0.2 * total, "emitted deltas carry the window's scroll factor");
+        // min_velocity is in effective (post-scrollFactor) units, so the sub-floor remainder is ~15 effective units.
+        check(h.travelV() > 0.2 * total - 16.0 && h.travelV() < 0.2 * total, "emitted deltas carry the window's scroll factor");
     }
 
     // 20. Parameter sanitizing: a zero velocity floor still rejects a

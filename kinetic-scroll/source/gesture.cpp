@@ -350,12 +350,13 @@ namespace Gesture {
             m_host.log(o.str());
         }
 
-        if (std::abs(m_velocityV) <= m_g.minVelPerMs && std::abs(m_velocityH) <= m_g.minVelPerMs) {
+        m_g.scrollFactor = m_host.scrollFactor(m_g.source);
+        const double velScale = std::abs(m_g.scrollFactor);
+        if (std::abs(m_velocityV) * velScale <= m_g.minVelPerMs && std::abs(m_velocityH) * velScale <= m_g.minVelPerMs) {
             stop(eStop::BELOW_THRESHOLD);
             return false;
         }
 
-        m_g.scrollFactor    = m_host.scrollFactor(m_g.source);
         m_state             = eState::DECAYING;
         m_lastTickMs        = m_host.nowMs();
         m_lastStepFromTimer = false;
@@ -453,7 +454,8 @@ namespace Gesture {
             m_host.log(o.str());
         }
 
-        if (std::abs(m_velocityV) <= m_g.minVelPerMs && std::abs(m_velocityH) <= m_g.minVelPerMs) {
+        const double velScale = std::abs(m_g.scrollFactor);
+        if (std::abs(m_velocityV) * velScale <= m_g.minVelPerMs && std::abs(m_velocityH) * velScale <= m_g.minVelPerMs) {
             stepScope.retarget(nullptr); // gesture is finalized inside stop()
             stop(eStop::DECAY_DONE);
             return;

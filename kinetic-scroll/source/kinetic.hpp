@@ -91,6 +91,8 @@ class KineticState : private Gesture::IHost {
 
     SConfig                m_cfg;
     PixelAccumulator       m_pixelsV, m_pixelsH;
+    bool                   m_quantizePixels = false;
+    bool                   m_suppressStop   = false;
     STargetRefs            m_target;
     WP<CWLSurfaceResource> m_lastEmitSurface; // received the last synthetic scroll
 

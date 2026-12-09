@@ -1,7 +1,7 @@
 org.gnome.desktop.interface accent-color 'blue'
 org.gnome.desktop.interface avatar-directories @as []
 org.gnome.desktop.interface can-change-accels false
-org.gnome.desktop.interface clock-format '24h'
+org.gnome.desktop.interface clock-format '12h'
 org.gnome.desktop.interface clock-show-date true
 org.gnome.desktop.interface clock-show-seconds false
 org.gnome.desktop.interface clock-show-weekday false
@@ -29,7 +29,7 @@ org.gnome.desktop.interface gtk-key-theme 'Default'
 org.gnome.desktop.interface gtk-theme 'Adwaita-dark'
 org.gnome.desktop.interface gtk-timeout-initial 200
 org.gnome.desktop.interface gtk-timeout-repeat 20
-org.gnome.desktop.interface icon-theme 'Yaru-magenta'
+org.gnome.desktop.interface icon-theme 'Adwaita'
 org.gnome.desktop.interface locate-pointer false
 org.gnome.desktop.interface menubar-accel 'F10'
 org.gnome.desktop.interface menubar-detachable false

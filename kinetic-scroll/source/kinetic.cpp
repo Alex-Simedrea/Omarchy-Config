@@ -4,7 +4,11 @@
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
 #include <hyprland/src/output/Monitor.hpp>
+#if __has_include(<hyprland/src/desktop/view/window/Window.hpp>)
+#include <hyprland/src/desktop/view/window/Window.hpp>
+#else
 #include <hyprland/src/desktop/view/Window.hpp>
+#endif
 #include <hyprland/src/protocols/InputCapture.hpp>
 #include <algorithm>
 #include <chrono>
@@ -119,7 +123,13 @@ bool KineticState::onAxis(const IPointer::SAxisEvent& e) {
 }
 
 void KineticState::onTouchpadContact() {
+    // Suppress axis_stop on mid-fling touchpad contact: synthetic momentum is
+    // emitted as CONTINUOUS (where axis_stop is optional per Wayland spec), and
+    // sending axis_stop at high velocity triggers Qt6/Folio's built-in
+    // KineticScroll::flick() on Qt::ScrollEnd.
+    m_suppressStop = true;
     m_machine.onTouchpadContact();
+    m_suppressStop = false;
 }
 
 void KineticState::onRenderPre(PHLMONITOR mon) {
@@ -199,10 +209,23 @@ Gesture::STarget KineticState::captureTarget() {
         m_target.hadWindow = true;
         m_target.monitor   = PWIN->m_monitor;
         t.hasWindow        = true;
+#if __has_include(<hyprland/src/desktop/view/window/Window.hpp>)
+        t.windowClass      = PWIN->metadata().appID();
+#else
         t.windowClass      = PWIN->m_class;
+#endif
         if (const auto MON = PWIN->m_monitor.lock(); MON && MON->m_refreshRate > 1.0f)
             t.frameMs = 1000.0 / MON->m_refreshRate;
     }
+    m_quantizePixels = !t.hasWindow;
+    if (t.hasWindow) {
+        std::string cls = t.windowClass;
+        for (auto& c : cls)
+            c = std::tolower(static_cast<unsigned char>(c));
+        if (cls.find("libreoffice") != std::string::npos || cls.find("soffice") != std::string::npos)
+            m_quantizePixels = true;
+    }
+
     return t;
 }
 
@@ -255,14 +278,18 @@ void KineticState::emitScroll(double v, double h, uint32_t timeMs, eSource sourc
     if (!g_pSeatManager)
         return;
 
-    v = m_pixelsV.take(v);
-    h = m_pixelsH.take(h);
+    const double quantum = m_quantizePixels ? 1.0 : (1.0 / 256.0);
+    v = m_pixelsV.take(v, quantum);
+    h = m_pixelsH.take(h, quantum);
     if (v == 0.0 && h == 0.0)
         return;
 
     m_lastEmitSurface = g_pSeatManager->m_state.pointerFocus;
 
-    const auto SRC = fromSource(source);
+    // Emit synthetic momentum as CONTINUOUS rather than FINGER so toolkits
+    // (Chromium, GTK4) don't launch their own second fling on axis_stop when
+    // the user rests fingers mid-fling to stop momentum.
+    const auto SRC = (source == eSource::FINGER) ? WL_POINTER_AXIS_SOURCE_CONTINUOUS : fromSource(source);
     if (v != 0.0)
         g_pSeatManager->sendPointerAxis(timeMs, WL_POINTER_AXIS_VERTICAL_SCROLL, v, 0, 0, SRC, WL_POINTER_AXIS_RELATIVE_DIRECTION_IDENTICAL);
     if (h != 0.0)
@@ -279,6 +306,10 @@ void KineticState::emitScroll(double v, double h, uint32_t timeMs, eSource sourc
 bool KineticState::deliverStops(uint8_t axes, eSource source) {
     if (!axes || !g_pSeatManager)
         return false;
+    if (m_suppressStop) {
+        m_lastEmitSurface.reset();
+        return false;
+    }
 
     const auto& focus = g_pSeatManager->m_state.pointerFocus;
     if (!focus) {
@@ -293,7 +324,7 @@ bool KineticState::deliverStops(uint8_t axes, eSource source) {
     }
 
     const uint32_t timeMs = steadyMs();
-    const auto     SRC    = fromSource(source);
+    const auto     SRC    = (source == eSource::FINGER) ? WL_POINTER_AXIS_SOURCE_CONTINUOUS : fromSource(source);
 
     // sendPointerAxis with value 0 and a non-wheel source emits axis + axis_stop.
     if (axes & Gesture::AXIS_V)

@@ -10,6 +10,22 @@ hl.config({
     -- Caps acts as Control; bindings.lua sends Escape on an unused release.
     kb_options = "ctrl:nocaps",
   },
+  plugin = {
+    kinetic_scroll = {
+      enabled = 1,
+      -- Unify momentum physics across browsers and all other apps.
+      disable_in_browser = 0,
+      -- macOS-like exponential decay per 16 ms; lower = tighter stop.
+      decel = 0.962,
+      delta_multiplier = 0.9,
+      -- Effective post-scroll_factor floor (px per 16 ms) with local scaling fix.
+      -- Low enough to glide smoothly all the way to rest at 120 Hz Retina.
+      min_velocity = 0.12,
+      velocity_window_ms = 30,
+      lift_tail_grace_ms = 28,
+      lift_tail_fade_ms = 75,
+    },
+  },
 })
 
 -- Keyboard layout and options.
@@ -55,24 +71,73 @@ hl.config({
 --   },
 -- })
 
--- App-specific touchpad scroll speeds.
--- Bring Files closer to Chromium's scroll travel without changing Chromium.
-o.window("org.gnome.Nautilus", { scroll_touchpad = 0.0125 })
--- Chromium at UI scale 0.85: slow scrolling independently of interface size.
--- set_prop supports our small calibrated factor; window-rule floats have a
--- 0.01 minimum, which is already faster than the global 0.0081 factor.
-local function chromium_scroll_speed(window)
-  if not window or window.class ~= "chromium" then return end
-  hl.dispatch(hl.dsp.window.set_prop({
-    prop = "scroll_touchpad",
-    value = "0.006885",
-    window = "address:" .. window.address,
-  }))
+-- Automatic toolkit-based touchpad scroll scaling.
+-- Global scroll_factor (0.0081) is calibrated for browsers/Electron (~4x internal
+-- scaling). Qt5/Qt6 apps scroll 1:1 logical pixels (~4x slower -> 0.032), and
+-- GTK4 apps sit in between (~1.5x -> 0.0125). Detect by loaded toolkit library
+-- in /proc/<pid>/maps so every Qt / GTK4 app works without listing each one.
+local scroll_skip_classes = {
+  ["chromium"] = true,
+  ["google-chrome"] = true,
+  ["firefox"] = true,
+  ["brave-browser"] = true,
+  ["vivaldi-stable"] = true,
+  ["zen"] = true,
+  ["librewolf"] = true,
+  ["com.mitchellh.ghostty"] = true,
+  ["foot"] = true,
+  ["Alacritty"] = true,
+  ["kitty"] = true,
+}
+
+local function detect_toolkit_scroll(pid)
+  if not pid or pid <= 0 then return nil end
+  local f = io.open("/proc/" .. tostring(pid) .. "/maps", "r")
+  if not f then return nil end
+  local is_qt, is_qt_webengine, is_gtk4 = false, false, false
+  for line in f:lines() do
+    if line:find("libQt[56]WebEngineCore%.so") then
+      is_qt_webengine = true
+      break
+    elseif not is_qt and line:find("libQt[56]Gui%.so") then
+      is_qt = true
+    elseif not is_gtk4 and line:find("libgtk%-4%.so") then
+      is_gtk4 = true
+    end
+  end
+  f:close()
+  if is_qt_webengine then return nil end
+  if is_qt then return "0.032" end
+  if is_gtk4 then return "0.0125" end
+  return nil
 end
-hl.on("window.open", chromium_scroll_speed)
+
+local function apply_window_scroll_speed(window)
+  if not window or not window.address then return end
+  if window.class == "chromium" then
+    hl.dispatch(hl.dsp.window.set_prop({
+      prop = "scroll_touchpad",
+      value = "0.006885",
+      window = "address:" .. window.address,
+    }))
+    return
+  end
+  if scroll_skip_classes[window.class] then return end
+  if window.initial_title == "foot" or window.initial_title == "Ghostty" then return end
+  local factor = detect_toolkit_scroll(window.pid)
+  if factor then
+    hl.dispatch(hl.dsp.window.set_prop({
+      prop = "scroll_touchpad",
+      value = factor,
+      window = "address:" .. window.address,
+    }))
+  end
+end
+
+hl.on("window.open", apply_window_scroll_speed)
 hl.on("config.reloaded", function()
-  for _, window in ipairs(hl.get_windows({ class = "chromium", mapped = true })) do
-    chromium_scroll_speed(window)
+  for _, window in ipairs(hl.get_windows({ mapped = true })) do
+    apply_window_scroll_speed(window)
   end
 end)
 
