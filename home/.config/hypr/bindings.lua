@@ -135,6 +135,25 @@ for _, keys in ipairs({ "code:66", "CTRL + code:66" }) do
   })
 end
 
+-- Use column-native colresize on scrolling workspaces so rightmost columns can
+-- grow past the viewport edge; fall back to pixel resize elsewhere.
+local function smart_hresize(col_delta, px_delta)
+  local ws = hl.get_active_workspace()
+  local w = hl.get_active_window()
+  if ws and ws.tiled_layout == "scrolling" and w and not w.floating then
+    hl.dispatch(hl.dsp.layout("colresize " .. col_delta))
+  else
+    hl.dispatch(hl.dsp.window.resize({ x = px_delta, y = 0, relative = true }))
+  end
+end
+
+o.rebind("SUPER + code:20", "Shrink window/column", function() smart_hresize("-0.1", -100) end, { repeating = true })
+o.rebind("SUPER + code:21", "Grow window/column", function() smart_hresize("+0.1", 100) end, { repeating = true })
+o.rebind("SUPER + ALT + code:20", "Shrink window/column a little", function() smart_hresize("-0.05", -25) end, { repeating = true })
+o.rebind("SUPER + ALT + code:21", "Grow window/column a little", function() smart_hresize("+0.05", 25) end, { repeating = true })
+o.rebind("SUPER + CTRL + code:20", "Shrink window/column a lot", function() smart_hresize("-0.2", -300) end, { repeating = true })
+o.rebind("SUPER + CTRL + code:21", "Grow window/column a lot", function() smart_hresize("+0.2", 300) end, { repeating = true })
+
 -- See current bindings and descriptions:
 --   omarchy menu keybindings --print
 

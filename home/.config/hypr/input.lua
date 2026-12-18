@@ -114,10 +114,10 @@ end
 
 local function apply_window_scroll_speed(window)
   if not window or not window.address then return end
-  if window.class == "chromium" then
+  if window.class == "chromium" or window.class == "google-chrome" then
     hl.dispatch(hl.dsp.window.set_prop({
       prop = "scroll_touchpad",
-      value = "0.006885",
+      value = "0.0051",
       window = "address:" .. window.address,
     }))
     return

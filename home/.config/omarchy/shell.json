@@ -1,6 +1,6 @@
 {
   "bar": {
-    "background": "opaque",
+    "background": "none",
     "layout": {
       "center": [
         {
@@ -23,20 +23,16 @@
               "zone": "Europe/Bucharest"
             },
             {
-              "name": "Delhi",
-              "zone": "Asia/Kolkata"
-            },
-            {
-              "name": "Tokyo",
-              "zone": "Asia/Tokyo"
-            },
-            {
               "name": "Los Angeles",
               "zone": "America/Los_Angeles"
             },
             {
               "name": "New York",
               "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
             }
           ],
           "id": "omarchy.elsewhen"
