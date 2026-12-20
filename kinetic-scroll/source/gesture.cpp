@@ -156,14 +156,20 @@ namespace Gesture {
         }
 
         // Snapshot everything the momentum phase needs.
+        const bool isBrowser   = target.hasWindow && classLooksLikeBrowser(target.windowClass);
         m_g.frameMs            = target.frameMs;
         m_g.stopOnTargetChange = p.stopOnTargetChange;
+        m_g.disableHorizontal  = p.disableHorizontalInBrowser && isBrowser;
         m_g.intervalMs         = std::max<int64_t>(1, p.intervalMs);
         m_g.windowMs           = std::max<int64_t>(8, p.velocityWindowMs);
         m_g.tailGraceMs        = std::max<int64_t>(0, p.liftTailGraceMs);
         m_g.tailFadeMs         = std::max<int64_t>(m_g.tailGraceMs + 1, p.liftTailFadeMs);
         m_g.launchMultiplier   = p.deltaMultiplier;
-        m_g.decay = Physics::SDecay::fromDecelPer16ms(p.decel, p.coulombVel);
+        m_g.decay              = Physics::SDecay::fromDecelPer16ms(p.decel, p.coulombVel);
+        if (isBrowser && p.browserHorizontalDecel > 0.0)
+            m_g.decayH = Physics::SDecay::fromDecelPer16ms(p.browserHorizontalDecel, p.coulombVel);
+        if (isBrowser && p.browserHorizontalMultiplier > 0.0)
+            m_g.horizontalMultiplier = p.browserHorizontalMultiplier;
         // min_velocity is in scroll units per 16 ms, comparable to real deltas. A
         // zero cutoff would let a zero-velocity fling run forever: floor it.
         m_g.minVelPerMs = std::max(1e-4, p.minVelocity / 16.0);
@@ -245,6 +251,8 @@ namespace Gesture {
 
             case eState::DECAYING:
                 if (isStop) {
+                    if (m_g.disableHorizontal && !e.vertical)
+                        return false;
                     // Gesture ownership: the client must not see the finger lift
                     // while momentum is live. Delivered, it would end the gesture
                     // (GTK's scroll-end) or start the client's own fling on top of
@@ -298,6 +306,8 @@ namespace Gesture {
                 Metrics::g_metrics.gesture().tLift = Metrics::nowNs();
             if (!launch(e.timeMs, "axisStop"))
                 return false;
+            if (m_g.disableHorizontal && !e.vertical)
+                return false;
             m_owedStops |= axisBit;
             if (Metrics::g_metrics.enabled())
                 ++Metrics::g_metrics.gesture().stopsCancelled;
@@ -334,7 +344,7 @@ namespace Gesture {
 
         const auto l = m_est.launch(liftMs, m_g.windowMs, m_g.tailGraceMs, m_g.tailFadeMs, m_g.launchMultiplier);
         m_velocityV  = l.v;
-        m_velocityH  = l.h;
+        m_velocityH  = m_g.disableHorizontal ? 0.0 : l.h * m_g.horizontalMultiplier;
 
         if (Metrics::g_metrics.enabled()) {
             auto& g   = Metrics::g_metrics.gesture();
@@ -444,7 +454,14 @@ namespace Gesture {
         // Decay over the real elapsed time; emit at most 100 ms worth of travel so
         // a stalled event loop doesn't make the content jump.
         double deltaV = 0.0, deltaH = 0.0;
-        m_g.decay.step(m_velocityV, m_velocityH, dt, 100.0, deltaV, deltaH);
+        if (m_g.decayH.lambda > 0.0) {
+            double zeroH = 0.0, dummyH = 0.0;
+            m_g.decay.step(m_velocityV, zeroH, dt, 100.0, deltaV, dummyH);
+            double zeroV = 0.0, dummyV = 0.0;
+            m_g.decayH.step(zeroV, m_velocityH, dt, 100.0, dummyV, deltaH);
+        } else {
+            m_g.decay.step(m_velocityV, m_velocityH, dt, 100.0, deltaV, deltaH);
+        }
 
         emitSyntheticScroll(deltaV, deltaH, static_cast<uint32_t>(static_cast<int64_t>(now)));
 

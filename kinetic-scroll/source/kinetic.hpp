@@ -47,6 +47,9 @@ class KineticState : private Gesture::IHost {
         CConfigValue<Config::INTEGER> liftTailGraceMs{"plugin:kinetic-scroll:lift_tail_grace_ms"};
         CConfigValue<Config::INTEGER> liftTailFadeMs{"plugin:kinetic-scroll:lift_tail_fade_ms"};
         CConfigValue<Config::INTEGER> disableInBrowser{"plugin:kinetic-scroll:disable_in_browser"};
+        CConfigValue<Config::INTEGER> disableHorizontalInBrowser{"plugin:kinetic-scroll:disable_horizontal_in_browser"};
+        CConfigValue<Config::FLOAT>   browserHorizontalDecel{"plugin:kinetic-scroll:browser_horizontal_decel"};
+        CConfigValue<Config::FLOAT>   browserHorizontalMultiplier{"plugin:kinetic-scroll:browser_horizontal_multiplier"};
         CConfigValue<Config::INTEGER> stopOnTargetChange{"plugin:kinetic-scroll:stop_on_target_change"};
         CConfigValue<Config::STRING>  disabledClasses{"plugin:kinetic-scroll:disabled_classes"};
         CConfigValue<Config::INTEGER> debug{"plugin:kinetic-scroll:debug"};

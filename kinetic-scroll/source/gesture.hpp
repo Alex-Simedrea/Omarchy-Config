@@ -85,8 +85,11 @@ namespace Gesture {
         int64_t     liftTailGraceMs    = 28;
         int64_t     liftTailFadeMs     = 80;
         int64_t     intervalMs         = 16;
-        bool        stopOnTargetChange = true;
-        bool        disableInBrowser   = true;
+        bool        stopOnTargetChange         = true;
+        bool        disableInBrowser           = true;
+        bool        disableHorizontalInBrowser = false;
+        double      browserHorizontalDecel      = 0.0; // 0 = same as vertical
+        double      browserHorizontalMultiplier = 1.0;
         std::string disabledClasses;
         bool        debug = false;
         std::string metricsFile;
@@ -199,8 +202,11 @@ namespace Gesture {
             eSource         source             = eSource::FINGER;
             bool            touchpad           = true; // false: smooth mouse, no stop events
             bool            stopOnTargetChange = true;
+            bool            disableHorizontal  = false;
             bool            debug              = false;
             Physics::SDecay decay;
+            Physics::SDecay decayH; // if lambda > 0, overrides horizontal decay
+            double          horizontalMultiplier = 1.0;
             double          minVelPerMs      = 0.0;
             double          launchMultiplier = 1.0;
             uint32_t        windowMs         = 32;

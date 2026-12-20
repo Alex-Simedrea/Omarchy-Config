@@ -181,7 +181,10 @@ Gesture::SParams KineticState::params() const {
     p.liftTailFadeMs     = *m_cfg.liftTailFadeMs;
     p.intervalMs         = *m_cfg.intervalMs;
     p.stopOnTargetChange = *m_cfg.stopOnTargetChange != 0;
-    p.disableInBrowser   = *m_cfg.disableInBrowser != 0;
+    p.disableInBrowser           = *m_cfg.disableInBrowser != 0;
+    p.disableHorizontalInBrowser = *m_cfg.disableHorizontalInBrowser != 0;
+    p.browserHorizontalDecel      = *m_cfg.browserHorizontalDecel;
+    p.browserHorizontalMultiplier = *m_cfg.browserHorizontalMultiplier;
     p.disabledClasses    = *m_cfg.disabledClasses;
     p.debug              = *m_cfg.debug != 0;
     p.metricsFile        = *m_cfg.metricsFile;

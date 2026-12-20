@@ -13,8 +13,12 @@ hl.config({
   plugin = {
     kinetic_scroll = {
       enabled = 1,
-      -- Unify momentum physics across browsers and all other apps.
+      -- Unify vertical momentum physics across browsers and all other apps,
+      -- with a fast ~80ms horizontal snap in browsers for Chrome back/forward navigation.
       disable_in_browser = 0,
+      disable_horizontal_in_browser = 0,
+      browser_horizontal_decel = 0.65,
+      browser_horizontal_multiplier = 3.5,
       -- macOS 27.3 fitted viscous+Coulomb decay (lambda=0.0025/ms, vc=0.15 pt/ms).
       -- 0.39375 matches the 10x-rebased scroll_points / scroll_factor scale.
       decel = 0.961,
