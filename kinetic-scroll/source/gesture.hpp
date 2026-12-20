@@ -78,6 +78,7 @@ namespace Gesture {
     // machine sanitizes them.
     struct SParams {
         double      decel              = 0.967; // velocity multiplier per 16 ms
+        double      coulombVel         = 0.0;   // Coulomb friction velocity scale (raw units/ms)
         double      minVelocity        = 0.5;   // scroll units per 16 ms
         double      deltaMultiplier    = 1.0;
         int64_t     velocityWindowMs   = 32;

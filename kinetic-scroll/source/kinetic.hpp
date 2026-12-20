@@ -39,6 +39,7 @@ class KineticState : private Gesture::IHost {
     struct SConfig {
         CConfigValue<Config::INTEGER> enabled{"plugin:kinetic-scroll:enabled"};
         CConfigValue<Config::FLOAT>   decel{"plugin:kinetic-scroll:decel"};
+        CConfigValue<Config::FLOAT>   coulombVel{"plugin:kinetic-scroll:coulomb_vel"};
         CConfigValue<Config::FLOAT>   minVelocity{"plugin:kinetic-scroll:min_velocity"};
         CConfigValue<Config::INTEGER> intervalMs{"plugin:kinetic-scroll:interval_ms"};
         CConfigValue<Config::FLOAT>   deltaMultiplier{"plugin:kinetic-scroll:delta_multiplier"};

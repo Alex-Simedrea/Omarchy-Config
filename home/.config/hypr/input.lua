@@ -15,12 +15,14 @@ hl.config({
       enabled = 1,
       -- Unify momentum physics across browsers and all other apps.
       disable_in_browser = 0,
-      -- macOS-like exponential decay per 16 ms; lower = tighter stop.
-      decel = 0.962,
-      delta_multiplier = 0.9,
+      -- macOS 27.3 fitted viscous+Coulomb decay (lambda=0.0025/ms, vc=0.15 pt/ms).
+      -- 0.39375 matches the 10x-rebased scroll_points / scroll_factor scale.
+      decel = 0.961,
+      coulomb_vel = 0.39375,
+      delta_multiplier = 1.35,
       -- Effective post-scroll_factor floor (px per 16 ms) with local scaling fix.
-      -- Low enough to glide smoothly all the way to rest at 120 Hz Retina.
-      min_velocity = 0.02,
+      -- Finite-time Coulomb stop reaches 0 smoothly without an abrupt cutoff.
+      min_velocity = 0.01,
       velocity_window_ms = 30,
       lift_tail_grace_ms = 28,
       lift_tail_fade_ms = 75,
@@ -107,21 +109,13 @@ local function detect_toolkit_scroll(pid)
   end
   f:close()
   if is_qt_webengine then return nil end
-  if is_qt then return "0.032" end
-  if is_gtk4 then return "0.0125" end
+  if is_qt then return "0.32" end
+  if is_gtk4 then return "0.125" end
   return nil
 end
 
 local function apply_window_scroll_speed(window)
   if not window or not window.address then return end
-  if window.class == "chromium" or window.class == "google-chrome" then
-    hl.dispatch(hl.dsp.window.set_prop({
-      prop = "scroll_touchpad",
-      value = "0.0051",
-      window = "address:" .. window.address,
-    }))
-    return
-  end
   if scroll_skip_classes[window.class] then return end
   if window.initial_title == "foot" or window.initial_title == "Ghostty" then return end
   local factor = detect_toolkit_scroll(window.pid)
@@ -141,12 +135,15 @@ hl.on("config.reloaded", function()
   end
 end)
 
+-- Chromium/Chrome (~6.27x Blink 5.333 / 0.85 scale vs Qt6 folio 0.32 -> 0.051).
+o.window("^(chromium|google-chrome)$", { scroll_touchpad = 0.051 })
+
 -- Foot scrolls whole rows. Replace Omarchy's 2.0 override with a gentler
 -- factor; libinput's global progressive scroll curve still applies first.
-o.window("foot", { scroll_touchpad = 0.1 })
-o.window({ class = "(org\\.omarchy\\..*|TUI\\..*)", initial_title = "foot" }, { scroll_touchpad = 0.1 })
-o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.0125 })
-o.window({ class = "(org\\.omarchy\\..*|TUI\\..*)", initial_title = "Ghostty" }, { scroll_touchpad = 0.0125 })
+o.window("foot", { scroll_touchpad = 1.0 })
+o.window({ class = "(org\\.omarchy\\..*|TUI\\..*)", initial_title = "foot" }, { scroll_touchpad = 1.0 })
+o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.125 })
+o.window({ class = "(org\\.omarchy\\..*|TUI\\..*)", initial_title = "Ghostty" }, { scroll_touchpad = 0.125 })
 -- o.window("(Alacritty|kitty)", { scroll_touchpad = 1.5 })
 -- o.window("foot", { scroll_touchpad = 2.0 })
 -- o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.2 })

@@ -140,13 +140,17 @@ namespace Physics {
         uint32_t                 m_lastMs  = 0;
     };
 
-    // Exponential decay v(t) = v0 e^(-lambda t), lambda per ms.
+    // Viscous + Coulomb decay: dv/dt = -lambda * (v + vc * v/|v|), lambda per ms.
+    // Fitted to macOS 27.3 trackpad momentum (RMSE ~1.5% vs 15% for pure exponential):
+    //   lambda = 0.0025/ms (decel16 = 0.9608), vc = 0.15 pt/ms (3.9375 raw units/ms).
+    // When vc == 0, reduces identically to pure exponential v(t) = v0 e^(-lambda t).
     struct SDecay {
         double lambda = 0.0;
+        double vc     = 0.0;
 
-        // decel is the velocity multiplier per 16 ms (0.967 ~ macOS "normal").
-        static SDecay fromDecelPer16ms(double decel) {
-            return {-std::log(std::clamp(decel, 0.5, 0.9999)) / 16.0};
+        // decel is the velocity multiplier per 16 ms (0.961 ~ macOS 27.3 viscous term).
+        static SDecay fromDecelPer16ms(double decel, double coulombVelPerMs = 0.0) {
+            return {-std::log(std::clamp(decel, 0.5, 0.9999)) / 16.0, std::max(0.0, coulombVelPerMs)};
         }
 
         // Advance velocity over dtRealMs of wall time. The displacement returned
@@ -154,13 +158,37 @@ namespace Physics {
         // fling decays over the real elapsed time but the content does not jump
         // by the whole distance it would have travelled.
         void step(double& v, double& h, double dtRealMs, double dtTravelMaxMs, double& outV, double& outH) const {
-            const double dtTravel = std::min(dtRealMs, dtTravelMaxMs);
-            const double travel   = (1.0 - std::exp(-lambda * dtTravel)) / lambda;
-            const double k        = std::exp(-lambda * std::min(dtRealMs, 60000.0));
-            outV                  = v * travel;
-            outH                  = h * travel;
-            v *= k;
-            h *= k;
+            if (vc <= 0.0) {
+                const double dtTravel = std::min(dtRealMs, dtTravelMaxMs);
+                const double travel   = (1.0 - std::exp(-lambda * dtTravel)) / lambda;
+                const double k        = std::exp(-lambda * std::min(dtRealMs, 60000.0));
+                outV                  = v * travel;
+                outH                  = h * travel;
+                v *= k;
+                h *= k;
+                return;
+            }
+
+            const double s0 = std::hypot(v, h);
+            if (s0 <= 0.0 || lambda <= 0.0) {
+                outV = 0.0;
+                outH = 0.0;
+                v    = 0.0;
+                h    = 0.0;
+                return;
+            }
+
+            const double tStop    = std::log(1.0 + s0 / vc) / lambda;
+            const double dtReal   = std::min(std::min(dtRealMs, 60000.0), tStop);
+            const double dtTravel = std::min(dtReal, dtTravelMaxMs);
+            const double sTravel  = std::max(0.0, (s0 + vc) / lambda * (1.0 - std::exp(-lambda * dtTravel)) - vc * dtTravel);
+            const double sNew     = (dtReal >= tStop) ? 0.0 : std::max(0.0, (s0 + vc) * std::exp(-lambda * dtReal) - vc);
+            const double ux       = v / s0;
+            const double uy       = h / s0;
+            outV                  = ux * sTravel;
+            outH                  = uy * sTravel;
+            v                     = ux * sNew;
+            h                     = uy * sNew;
         }
     };
 }

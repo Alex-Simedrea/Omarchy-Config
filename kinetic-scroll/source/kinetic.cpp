@@ -173,6 +173,7 @@ bool KineticState::inputCaptured() const {
 Gesture::SParams KineticState::params() const {
     Gesture::SParams p;
     p.decel              = *m_cfg.decel;
+    p.coulombVel         = *m_cfg.coulombVel;
     p.minVelocity        = *m_cfg.minVelocity;
     p.deltaMultiplier    = *m_cfg.deltaMultiplier;
     p.velocityWindowMs   = *m_cfg.velocityWindowMs;

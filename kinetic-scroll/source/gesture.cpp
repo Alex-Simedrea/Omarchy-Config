@@ -163,7 +163,7 @@ namespace Gesture {
         m_g.tailGraceMs        = std::max<int64_t>(0, p.liftTailGraceMs);
         m_g.tailFadeMs         = std::max<int64_t>(m_g.tailGraceMs + 1, p.liftTailFadeMs);
         m_g.launchMultiplier   = p.deltaMultiplier;
-        m_g.decay              = Physics::SDecay::fromDecelPer16ms(p.decel);
+        m_g.decay = Physics::SDecay::fromDecelPer16ms(p.decel, p.coulombVel);
         // min_velocity is in scroll units per 16 ms, comparable to real deltas. A
         // zero cutoff would let a zero-velocity fling run forever: floor it.
         m_g.minVelPerMs = std::max(1e-4, p.minVelocity / 16.0);
