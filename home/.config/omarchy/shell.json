@@ -46,7 +46,7 @@
       ],
       "left": [
         {
-          "id": "alex.menu"
+          "id": "omarchy.menu"
         },
         {
           "id": "omarchy.workspaces"
@@ -93,11 +93,9 @@
     "position": "top"
   },
   "cloneSourceRestores": [
-    "alex.menu",
     "alex.emojis"
   ],
   "disabledPlugins": [
-    "omarchy.menu",
     "omarchy.emojis"
   ],
   "dock": {

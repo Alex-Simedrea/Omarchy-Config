@@ -154,6 +154,11 @@ o.rebind("SUPER + ALT + code:21", "Grow window/column a little", function() smar
 o.rebind("SUPER + CTRL + code:20", "Shrink window/column a lot", function() smart_hresize("-0.2", -300) end, { repeating = true })
 o.rebind("SUPER + CTRL + code:21", "Grow window/column a lot", function() smart_hresize("+0.2", 300) end, { repeating = true })
 
+-- macOS-style capture shortcuts (replace Move window to workspace 2 / 3 / 4).
+o.rebind("SUPER + SHIFT + code:11", "Extract text (OCR) from screenshot", "omarchy-capture-text")
+o.rebind("SUPER + SHIFT + code:12", "Fullscreen screenshot", "omarchy-capture-screenshot fullscreen")
+o.rebind("SUPER + SHIFT + code:13", "Screenshot", "omarchy-capture-screenshot")
+
 -- See current bindings and descriptions:
 --   omarchy menu keybindings --print
 

@@ -20,7 +20,7 @@ hl.config({
       delta_multiplier = 0.9,
       -- Effective post-scroll_factor floor (px per 16 ms) with local scaling fix.
       -- Low enough to glide smoothly all the way to rest at 120 Hz Retina.
-      min_velocity = 0.12,
+      min_velocity = 0.02,
       velocity_window_ms = 30,
       lift_tail_grace_ms = 28,
       lift_tail_fade_ms = 75,
