@@ -11,12 +11,12 @@ org.gnome.desktop.interface cursor-blink-time 1200
 org.gnome.desktop.interface cursor-blink-timeout 10
 org.gnome.desktop.interface cursor-size 24
 org.gnome.desktop.interface cursor-theme 'default'
-org.gnome.desktop.interface document-font-name 'Adwaita Sans 12'
+org.gnome.desktop.interface document-font-name 'SF Pro 12'
 org.gnome.desktop.interface enable-animations true
 org.gnome.desktop.interface enable-hot-corners true
 org.gnome.desktop.interface font-antialiasing 'grayscale'
 org.gnome.desktop.interface font-hinting 'slight'
-org.gnome.desktop.interface font-name 'Adwaita Sans 11'
+org.gnome.desktop.interface font-name 'SF Pro 11'
 org.gnome.desktop.interface font-rendering 'automatic'
 org.gnome.desktop.interface font-rgba-order 'rgb'
 org.gnome.desktop.interface gtk-color-palette 'black:white:gray50:red:purple:blue:light blue:green:yellow:orange:lavender:brown:goldenrod4:dodger blue:pink:light green:gray10:gray30:gray75:gray90'

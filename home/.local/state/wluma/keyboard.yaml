@@ -4,6 +4,9 @@ entries:
   - als: 0
     luma: 0
     value: 0
+  - als: 1
+    luma: 0
+    value: 0
   - als: 5
     luma: 0
     value: 0

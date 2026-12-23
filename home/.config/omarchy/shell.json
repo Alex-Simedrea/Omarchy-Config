@@ -2,14 +2,7 @@
   "bar": {
     "background": "none",
     "layout": {
-      "center": [
-        {
-          "format": "dddd HH:mm:ss",
-          "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "omarchy.clock",
-          "verticalFormat": "HH\n—\nmm"
-        }
-      ],
+      "center": [],
       "centerBegin": [
         {
           "id": "omarchy.indicators"
@@ -81,7 +74,14 @@
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.power"
+          "id": "alex.power",
+          "showPercentage": true
+        },
+        {
+          "id": "omarchy.clock",
+          "format": "ddd d MMM HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "verticalFormat": "HH\n—\nmm"
         }
       ],
       "tray": [

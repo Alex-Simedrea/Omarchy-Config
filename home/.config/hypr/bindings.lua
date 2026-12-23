@@ -159,6 +159,49 @@ o.rebind("SUPER + SHIFT + code:11", "Extract text (OCR) from screenshot", "omarc
 o.rebind("SUPER + SHIFT + code:12", "Fullscreen screenshot", "omarchy-capture-screenshot fullscreen")
 o.rebind("SUPER + SHIFT + code:13", "Screenshot", "omarchy-capture-screenshot")
 
+-- macOS-style Cmd+Q: quit the entire active application (all windows + process),
+-- while Cmd+W stays as close active window only.
+local function quit_active_app()
+  local active = hl.get_active_window()
+  if not active then return end
+
+  local cls = active.class or ""
+  local pids = {}
+  if cls ~= "" then
+    for _, win in ipairs(hl.get_windows({ mapped = true })) do
+      if win.class == cls then
+        if win.pid and win.pid > 1 then
+          pids[win.pid] = true
+        end
+        hl.dispatch(hl.dsp.window.close("address:" .. win.address))
+      end
+    end
+  else
+    if active.pid and active.pid > 1 then
+      pids[active.pid] = true
+    end
+    hl.dispatch(hl.dsp.window.close())
+  end
+
+  local pid_list = {}
+  for pid, _ in pairs(pids) do
+    table.insert(pid_list, tostring(pid))
+  end
+
+  local cmds = {}
+  if cls == "google-chrome" or cls == "chromium" then
+    table.insert(cmds, "systemctl --user stop omarchy-browser-prewarm.service 2>/dev/null || true")
+  end
+  if #pid_list > 0 then
+    table.insert(cmds, "kill -TERM " .. table.concat(pid_list, " ") .. " 2>/dev/null || true")
+  end
+  if #cmds > 0 then
+    hl.exec_cmd("sh -c '" .. table.concat(cmds, "; ") .. "'")
+  end
+end
+
+o.rebind("SUPER + Q", "Quit application", quit_active_app)
+
 -- See current bindings and descriptions:
 --   omarchy menu keybindings --print
 

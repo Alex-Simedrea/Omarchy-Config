@@ -1,3 +1,4 @@
+7zip
 aether
 alsa-ucm-conf-aurora
 alsa-utils

@@ -5,7 +5,7 @@ import shutil, subprocess, json, hashlib
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path.home()
 FILES = [
- '.local/state/omarchy/asahi-mic-gain.json', '.config/chromium-flags.conf', '.config/xdg-terminals.list',
+ '.local/state/omarchy/asahi-mic-gain.json', '.config/chrome-flags.conf', '.config/chromium-flags.conf', '.config/fontconfig/fonts.conf', '.config/xdg-terminals.list',
  '.config/mimeapps.list', '.config/hyprland-mimeapps.list',
  '.config/omarchy/shell.json', '.config/omarchy/extensions/omarchy-menu.jsonc',
  '.config/wluma/config.toml', '.config/systemd/user/wluma.service',
@@ -17,7 +17,7 @@ FILES = [
 DIRS = [
  '.config/wireplumber', '.config/hypr', '.config/xkb', '.config/trackpad-plus/profiles',
  '.config/ghostty', '.config/foot', '.config/alacritty', '.config/kitty',
- '.config/omarchy/plugins/alex.menu', '.config/omarchy/plugins/alex.emojis',
+ '.config/omarchy/plugins/alex.menu', '.config/omarchy/plugins/alex.emojis', '.config/omarchy/plugins/alex.power',
  '.config/omarchy/plugins/davefano.trackpad-plus',
  '.local/state/omarchy/workspace-layouts',
 ]
